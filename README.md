@@ -11,9 +11,16 @@ docker compose up
 ```
 
 - App: http://localhost:5173
-- API: http://localhost:8000
+- API: http://localhost:8000 (docs at http://localhost:8000/docs)
 
 ## Checks
+
+Backend tests:
+
+```bash
+cd backend
+uv run pytest
+```
 
 Pre-commit runs ruff and pyright on the backend before each commit:
 
@@ -21,3 +28,9 @@ Pre-commit runs ruff and pyright on the backend before each commit:
 cd backend
 uv run pre-commit install
 ```
+
+## API
+
+- `GET /health`
+- `GET /todos`
+- `POST /todos` returns 201

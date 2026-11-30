@@ -15,7 +15,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 2. **Refactor the backend**
    Prepare the API to grow with clear models, routing and status codes.
    - [ ] Use separate Pydantic models for create, update and read.
-   - [ ] Move endpoints to an `APIRouter` and data access to a `TodoRepository`.
+   - [x] Move endpoints to an `APIRouter` and data access to a `TodoRepository`.
    - [ ] Return `201` on create, `204` on delete, `404` for unknown ids and `422` for empty titles.
 
 3. **Move storage to Postgres**
