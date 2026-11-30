@@ -33,6 +33,13 @@ class TodoCreate(BaseModel):
     completed: bool = False
 
 
+class TodoUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    completed: bool | None = None
+    title: Title | None = None
+
+
 class TodoRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

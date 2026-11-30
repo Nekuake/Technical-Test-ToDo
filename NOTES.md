@@ -15,3 +15,7 @@ Todo el backend vivía en un único main.py. Lo he separado en routers (system p
 # 4. Postgres
 
 El JSON como almacenamiento no aguanta escrituras concurrentes, y el docker-compose ya tenía un Postgres levantado sin usar. En un primer momento pensé en escribir las queries a mano, pero rápidamente se convierte en código difícil de mantener, así que he optado por SQLAlchemy con psycopg 3. Como *create_all* no es capaz de añadir columnas a una tabla que ya existe, he metido Alembic desde el principio para que cada cambio del esquema sea una migración. La configuración (*DATABASE_URL*) está en app/tools/config.py y el seed se ha movido a backend/scripts/seed_db.py, que solo inserta los datos de todos.json si la tabla está vacía. Los límites de 200 caracteres para el título y 500 para la descripción se aplican tanto en la API como en la propia base de datos, para que no dependan de por dónde entren los datos. Los ids son UUID que genera la propia base de datos, así no dependen de un contador ni se pueden adivinar. Como un UUID no tiene orden, las tareas se ordenan por una columna *created_at*. Si la base de datos se cae, la API responde un 503 en lugar de un error genérico. Los tests usan su propia base de datos, *todolist_test*, que se crea y se borra en cada ejecución.
+
+# 5. Actualizar y borrar tareas
+
+El PATCH establece los valores que se envían en lugar de hacer un toggle. Un toggle parece cómodo, pero si llegan dos peticiones a la vez el resultado depende del orden, mientras que *{"completed": true}* siempre deja la tarea en el mismo estado.

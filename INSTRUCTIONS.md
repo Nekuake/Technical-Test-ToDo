@@ -14,7 +14,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 
 2. **Refactor the backend**
    Prepare the API to grow with clear models, routing and status codes.
-   - [ ] Use separate Pydantic models for create, update and read.
+   - [x] Use separate Pydantic models for create, update and read.
    - [x] Move endpoints to an `APIRouter` and data access to a `TodoRepository`.
    - [ ] Return `201` on create, `204` on delete, `404` for unknown ids and `422` for empty titles.
 
@@ -25,8 +25,8 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 
 4. **Implement task completion status functionality**
    You can select a task as completed, but the status is not saved in the backend.
-   - [ ] Add a `PATCH /todos/{id}` endpoint that sets the sent values (e.g. `{"completed": true}`) instead of toggling.
-   - [ ] Save the status in the backend and display it in the frontend.
+   - [x] Add a `PATCH /todos/{id}` endpoint that sets the sent values (e.g. `{"completed": true}`) instead of toggling.
+   - [x] Save the status in the backend and display it in the frontend.
 
 5. **Implement delete task functionality**
    Allow users to delete individual todos from the list, both in the backend and frontend.

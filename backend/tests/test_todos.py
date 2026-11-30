@@ -1,4 +1,5 @@
 import json
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
@@ -31,8 +32,47 @@ def test_blank_title_is_rejected(client: TestClient):
     assert client.get("/todos").json() == []
 
 
+def test_update_completed(client: TestClient):
+    todo = client.post("/todos", json={"title": "Finish task 4"}).json()
+
+    res = client.patch(f"/todos/{todo['id']}", json={"completed": True})
+
+    assert res.status_code == 200
+    assert res.json() == {**todo, "completed": True}
+    assert client.get("/todos").json() == [{**todo, "completed": True}]
+
+
+def test_update_title(client: TestClient):
+    todo = client.post("/todos", json={"title": "Old title"}).json()
+
+    res = client.patch(f"/todos/{todo['id']}", json={"title": "New title"})
+
+    assert res.json() == {**todo, "title": "New title"}
+
+
+def test_update_blank_title_is_rejected(client: TestClient):
+    todo = client.post("/todos", json={"title": "Keep me"}).json()
+
+    assert client.patch(f"/todos/{todo['id']}", json={"title": " "}).status_code == 422
+    assert client.get("/todos").json() == [todo]
+
+
+def test_update_without_fields_is_bad_request(client: TestClient):
+    todo = client.post("/todos", json={"title": "Stay as is"}).json()
+
+    assert client.patch(f"/todos/{todo['id']}", json={}).status_code == 400
+    assert client.patch(f"/todos/{todo['id']}", json={"title": None}).status_code == 400
+
+
 def test_unknown_fields_are_rejected(client: TestClient):
     assert client.post("/todos", json={"title": "x", "done": True}).status_code == 422
+    todo = client.post("/todos", json={"title": "x"}).json()
+    assert client.patch(f"/todos/{todo['id']}", json={"done": True}).status_code == 422
+
+
+def test_invalid_id_is_rejected(client: TestClient):
+    assert client.patch("/todos/0", json={"completed": True}).status_code == 422
+    assert client.patch("/todos/abc", json={"completed": True}).status_code == 422
 
 
 def test_database_down_returns_503(client: TestClient):
@@ -44,6 +84,12 @@ def test_database_down_returns_503(client: TestClient):
         assert client.get("/todos").status_code == 503
     finally:
         app.dependency_overrides.clear()
+
+
+def test_update_unknown_todo_returns_404(client: TestClient):
+    assert (
+        client.patch(f"/todos/{uuid4()}", json={"completed": True}).status_code == 404
+    )
 
 
 def test_seed_is_idempotent(client: TestClient):

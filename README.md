@@ -65,6 +65,7 @@ uv run pre-commit install
 - `GET /health`
 - `GET /todos`
 - `POST /todos` returns 201
+- `PATCH /todos/{id}` only changes the fields you send
 
 ## Notes
 

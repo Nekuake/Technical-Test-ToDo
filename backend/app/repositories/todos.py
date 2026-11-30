@@ -1,10 +1,11 @@
 from collections.abc import Iterator
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import engine
-from app.models.todos import Todo, TodoCreate, TodoRead
+from app.models.todos import Todo, TodoCreate, TodoRead, TodoUpdate
 
 
 class TodoRepository:
@@ -18,6 +19,15 @@ class TodoRepository:
     def add(self, todo: TodoCreate) -> TodoRead:
         row = Todo(**todo.model_dump())
         self.session.add(row)
+        self.session.commit()
+        return TodoRead.model_validate(row)
+
+    def update(self, todo_id: UUID, changes: TodoUpdate) -> TodoRead | None:
+        row = self.session.get(Todo, todo_id)
+        if row is None:
+            return None
+        for field, value in changes.model_dump(exclude_none=True).items():
+            setattr(row, field, value)
         self.session.commit()
         return TodoRead.model_validate(row)
 

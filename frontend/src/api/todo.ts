@@ -18,17 +18,17 @@ export const createTodo = async (title: string): Promise<void> => {
   });
 };
 
-export const toggleTodoStatus = async (
+export const updateTodoStatus = async (
   id: number,
-  currentStatus: boolean
+  completed: boolean
 ): Promise<Todo> => {
   const res = await fetch(`${BASE_URL}/${id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ completed: !currentStatus }),
+    body: JSON.stringify({ completed }),
   });
-  if (!res.ok) throw new Error("Error toggling todo status");
+  if (!res.ok) throw new Error("Error updating todo status");
   return res.json();
 };
