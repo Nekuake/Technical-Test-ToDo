@@ -55,13 +55,13 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 9. **Verify**
    Confirm the app behaves correctly end to end.
    - [x] Test that 50 parallel creates result in exactly 50 todos.
-   - [ ] Make `npm run build` and `npm run lint` pass with zero errors.
-   - [ ] Check that the OpenAPI schema at `/docs` matches `todo.d.ts` field for field.
+   - [x] Make `npm run build` and `npm run lint` pass with zero errors.
+   - [x] Check that the OpenAPI schema at `/docs` matches `todo.d.ts` field for field.
 
 10. **Create a README**
     Document how to set up and run the project.
-    - [ ] Write a clear and concise README for this project.
-    - [ ] Check that a fresh clone runs by following only the README.
+    - [x] Write a clear and concise README for this project.
+    - [x] Check that a fresh clone runs by following only the README.
 
 ## How to run the project
 

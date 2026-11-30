@@ -62,6 +62,14 @@ cd backend
 uv run pre-commit install
 ```
 
+Frontend:
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
+
 ## API
 
 - `GET /health`
