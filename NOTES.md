@@ -18,4 +18,4 @@ El JSON como almacenamiento no aguanta escrituras concurrentes, y el docker-comp
 
 # 5. Actualizar y borrar tareas
 
-El PATCH establece los valores que se envían en lugar de hacer un toggle. Un toggle parece cómodo, pero si llegan dos peticiones a la vez el resultado depende del orden, mientras que *{"completed": true}* siempre deja la tarea en el mismo estado.
+El PATCH establece los valores que se envían en lugar de hacer un toggle. Un toggle parece cómodo, pero si llegan dos peticiones a la vez el resultado depende del orden, mientras que *{"completed": true}* siempre deja la tarea en el mismo estado. Para el borrado he optado por un soft delete con una columna *deleted_at*: la fila no se elimina, simplemente deja de aparecer en la API. Así no se pierde información por un click equivocado.

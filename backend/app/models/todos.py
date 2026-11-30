@@ -24,6 +24,9 @@ class Todo(Base):
     )
     title: Mapped[str] = mapped_column(String(200))
     completed: Mapped[bool] = mapped_column(default=False)
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=None
+    )
 
 
 class TodoCreate(BaseModel):

@@ -66,8 +66,10 @@ uv run pre-commit install
 - `GET /todos`
 - `POST /todos` returns 201
 - `PATCH /todos/{id}` only changes the fields you send
+- `DELETE /todos/{id}` returns 204
 
 ## Notes
 
 - Titles are capped at 200 characters and descriptions at 500, in the API and in the database too.
 - Schema changes are Alembic migrations in `backend/alembic/versions`.
+- Delete is a soft delete: the row gets a `deleted_at` date and the API stops returning it.

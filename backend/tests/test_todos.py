@@ -1,10 +1,13 @@
 import json
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
+from app.db import engine
 from app.main import app
+from app.models.todos import Todo
 from app.repositories.todos import get_repository
 from scripts.seed_db import SEED_FILE, seed_db
 
@@ -90,6 +93,42 @@ def test_update_unknown_todo_returns_404(client: TestClient):
     assert (
         client.patch(f"/todos/{uuid4()}", json={"completed": True}).status_code == 404
     )
+
+
+def test_delete(client: TestClient):
+    todo = client.post("/todos", json={"title": "Remove me"}).json()
+
+    res = client.delete(f"/todos/{todo['id']}")
+
+    assert res.status_code == 204
+    assert client.get("/todos").json() == []
+
+
+def test_delete_keeps_row_with_deleted_at(client: TestClient):
+    todo = client.post("/todos", json={"title": "Soft delete me"}).json()
+
+    client.delete(f"/todos/{todo['id']}")
+
+    with Session(engine) as session:
+        row = session.get(Todo, UUID(todo["id"]))
+        assert row is not None
+        assert row.deleted_at is not None
+
+
+def test_deleted_todo_cannot_be_updated_or_deleted_again(client: TestClient):
+    todo = client.post("/todos", json={"title": "Gone"}).json()
+    client.delete(f"/todos/{todo['id']}")
+
+    assert (
+        client.patch(f"/todos/{todo['id']}", json={"completed": True}).status_code
+        == 404
+    )
+    assert client.delete(f"/todos/{todo['id']}").status_code == 404
+
+
+def test_delete_unknown_todo_returns_404(client: TestClient):
+    assert client.delete(f"/todos/{uuid4()}").status_code == 404
+    assert client.delete("/todos/0").status_code == 422
 
 
 def test_seed_is_idempotent(client: TestClient):

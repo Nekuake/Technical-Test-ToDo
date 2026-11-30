@@ -16,7 +16,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
    Prepare the API to grow with clear models, routing and status codes.
    - [x] Use separate Pydantic models for create, update and read.
    - [x] Move endpoints to an `APIRouter` and data access to a `TodoRepository`.
-   - [ ] Return `201` on create, `204` on delete, `404` for unknown ids and `422` for empty titles.
+   - [x] Return `201` on create, `204` on delete, `404` for unknown ids and `422` for empty titles.
 
 3. **Move storage to Postgres**
    Replace the JSON file with the database already running in Docker Compose.
@@ -30,7 +30,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 
 5. **Implement delete task functionality**
    Allow users to delete individual todos from the list, both in the backend and frontend.
-   - [ ] Implement the backend API endpoint to handle task deletion.
+   - [x] Implement the backend API endpoint to handle task deletion.
    - [ ] Add a delete button next to each task in the UI.
 
 6. **Refactor the frontend**

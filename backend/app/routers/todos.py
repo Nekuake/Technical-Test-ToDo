@@ -29,3 +29,9 @@ def update_todo(todo_id: UUID, changes: TodoUpdate, repo: Repository) -> TodoRea
     if todo is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Todo not found")
     return todo
+
+
+@router.delete("/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_todo(todo_id: UUID, repo: Repository) -> None:
+    if not repo.delete(todo_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Todo not found")
