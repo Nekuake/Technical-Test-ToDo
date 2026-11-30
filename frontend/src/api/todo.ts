@@ -34,3 +34,8 @@ export const updateTodoStatus = async (
   if (!res.ok) throw new Error("Error updating todo status");
   return res.json();
 };
+
+export const deleteTodo = async (id: string): Promise<void> => {
+  const res = await fetch(`${BASE_URL}/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error("Error deleting todo");
+};

@@ -31,7 +31,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 5. **Implement delete task functionality**
    Allow users to delete individual todos from the list, both in the backend and frontend.
    - [x] Implement the backend API endpoint to handle task deletion.
-   - [ ] Add a delete button next to each task in the UI.
+   - [x] Add a delete button next to each task in the UI.
 
 6. **Refactor the frontend**
    Remove duplicated markup and hardcoded values.

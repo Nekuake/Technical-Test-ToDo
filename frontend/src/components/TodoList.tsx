@@ -5,9 +5,10 @@ import TodoItem from "./TodoItem";
 interface TodoListProps {
   todos: Todo[];
   toggleTodo: (id: string) => void;
+  removeTodo: (id: string) => void;
 }
 
-const TodoList: React.FC<TodoListProps> = ({ todos, toggleTodo }) => {
+const TodoList: React.FC<TodoListProps> = ({ todos, toggleTodo, removeTodo }) => {
   return (
     <ul className="space-y-2">
       {todos.map((todo) => (
@@ -15,6 +16,7 @@ const TodoList: React.FC<TodoListProps> = ({ todos, toggleTodo }) => {
           key={todo.id}
           todo={todo}
           toggleTodo={toggleTodo}
+          removeTodo={removeTodo}
         />
       ))}
     </ul>

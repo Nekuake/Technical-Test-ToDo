@@ -1,14 +1,27 @@
 // src/App.tsx
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import type { Todo } from "./types/todo";
-import { getTodos, createTodo, updateTodoStatus } from "./api/todo";
+import { getTodos, createTodo, updateTodoStatus, deleteTodo } from "./api/todo";
 import TodoForm from "./components/TodoForm";
 import TodoList from "./components/TodoList";
+import Toasts from "./components/Toasts";
+import { useToasts } from "./hooks/useToasts";
+
+const UNDO_MS = 5000;
+
+const animate = (update: () => void) => {
+  if (!document.startViewTransition) return update();
+  document.startViewTransition(() => flushSync(update));
+};
 
 function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [title, setTitle] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string[]>([]);
+  const { toasts, toast, dismiss } = useToasts();
+
+  const showError = (e: Error) => toast({ message: e.message });
 
   const loadTodos = () => {
     getTodos().then((data) => {
@@ -19,11 +32,8 @@ function App() {
   const addTodo = () => {
     if (!title.trim()) return;
     createTodo(title)
-      .then(() => {
-        setTitle("");
-        setError(null);
-      })
-      .catch((e: Error) => setError(e.message));
+      .then(() => setTitle(""))
+      .catch(showError);
   };
 
   const toggleTodo = (id: string) => {
@@ -34,6 +44,36 @@ function App() {
       setTodos((prev) => prev.map((t) => (t.id === id ? updated : t)));
     });
   };
+
+  const removeTodo = (id: string) => {
+    const restore = () => setDeleting((ids) => ids.filter((i) => i !== id));
+    animate(() => setDeleting((ids) => [...ids, id]));
+    const timer = setTimeout(
+      () =>
+        deleteTodo(id)
+          .then(() => {
+            setTodos((all) => all.filter((t) => t.id !== id));
+            restore();
+          })
+          .catch((e) => {
+            animate(restore);
+            showError(e);
+          }),
+      UNDO_MS
+    );
+    toast(
+      {
+        message: "Deleted",
+        undo: () => {
+          clearTimeout(timer);
+          animate(restore);
+        },
+      },
+      UNDO_MS
+    );
+  };
+
+  const visible = todos.filter((todo) => !deleting.includes(todo.id));
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
@@ -53,12 +93,13 @@ function App() {
         </div>
 
         <div className="flex-1 min-h-0 -mr-6 pr-2 overflow-y-auto [scrollbar-gutter:stable]">
-          {error && <p role="alert" className="mt-6 text-red-600">{error}</p>}
           <div className="mt-6">
-            <TodoList todos={todos} toggleTodo={toggleTodo} />
+            <TodoList todos={visible} toggleTodo={toggleTodo} removeTodo={removeTodo} />
           </div>
         </div>
       </div>
+
+      <Toasts toasts={toasts} dismiss={dismiss} />
     </div>
   );
 }
