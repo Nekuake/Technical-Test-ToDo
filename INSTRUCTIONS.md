@@ -10,7 +10,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 1. **Set up tooling**
    Catch style, type and regression errors before each commit.
    - [x] Add pre-commit hooks that run `ruff check`, `ruff format` and `pyright` on the backend.
-   - [ ] Set up `pytest` with FastAPI's `TestClient` against a test database.
+   - [x] Set up `pytest` with FastAPI's `TestClient` against a test database.
 
 2. **Refactor the backend**
    Prepare the API to grow with clear models, routing and status codes.
@@ -20,7 +20,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 
 3. **Move storage to Postgres**
    Replace the JSON file with the database already running in Docker Compose.
-   - [ ] Implement `TodoRepository` on the Postgres service, with server-assigned IDs.
+   - [x] Implement `TodoRepository` on the Postgres service, with server-assigned IDs.
    - [ ] Seed the database from `todos.json`, filling missing `description: ""` and `favorite: false`.
 
 4. **Implement task completion status functionality**

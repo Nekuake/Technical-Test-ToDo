@@ -1,6 +1,6 @@
 # Technical Test: Todo App
 
-Todo list with a FastAPI backend and a React + TypeScript frontend (Vite).
+Todo list with a FastAPI backend, a React + TypeScript frontend (Vite) and Postgres.
 
 ## Running it
 
@@ -10,12 +10,43 @@ The easy way is Docker Compose:
 docker compose up
 ```
 
+That starts Postgres, the backend and the frontend. The backend runs the migrations and, if the table is empty, seeds it with `backend/scripts/todos.json`.
+
 - App: http://localhost:5173
 - API: http://localhost:8000 (docs at http://localhost:8000/docs)
 
+To start again from an empty database: `docker compose down -v`.
+
+### Without Docker
+
+You still need Postgres, so either start only that one from Compose or use your own:
+
+```bash
+docker compose up -d postgres
+```
+
+Backend, with [uv](https://docs.astral.sh/uv/):
+
+```bash
+cd backend
+uv sync
+source .venv/bin/activate
+export DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/todolist
+alembic upgrade head
+python -m scripts.seed_db
+```
+
+Then, in the same terminal (`npm run dev` also starts the backend, so it needs the venv and `DATABASE_URL`):
+
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+
 ## Checks
 
-Backend tests:
+Backend tests need Postgres on localhost:5432 (the Compose one is fine). They create a `todolist_test` database and drop it when they finish.
 
 ```bash
 cd backend
@@ -34,3 +65,8 @@ uv run pre-commit install
 - `GET /health`
 - `GET /todos`
 - `POST /todos` returns 201
+
+## Notes
+
+- Titles are capped at 200 characters and descriptions at 500, in the API and in the database too.
+- Schema changes are Alembic migrations in `backend/alembic/versions`.

@@ -1,27 +1,27 @@
-import json
-from pathlib import Path
+from collections.abc import Iterator
 
-from app.models.todos import TodoCreate, TodoRead
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-DATA_FILE = Path(__file__).parent.parent / "todos.json"
+from app.db import engine
+from app.models.todos import Todo, TodoCreate, TodoRead
 
 
 class TodoRepository:
-    def __init__(self, path: Path = DATA_FILE):
-        self.path = path
+    def __init__(self, session: Session):
+        self.session = session
 
     def list(self) -> list[TodoRead]:
-        with open(self.path, "r", encoding="utf-8") as f:
-            return [TodoRead(**todo) for todo in json.load(f)]
+        todos = self.session.scalars(select(Todo).order_by(Todo.created_at))
+        return [TodoRead.model_validate(todo) for todo in todos]
 
     def add(self, todo: TodoCreate) -> TodoRead:
-        todos = self.list()
-        created = TodoRead(**todo.model_dump())
-        todos.append(created)
-        with open(self.path, "w", encoding="utf-8") as f:
-            json.dump([t.model_dump() for t in todos], f, indent=2)
-        return created
+        row = Todo(**todo.model_dump())
+        self.session.add(row)
+        self.session.commit()
+        return TodoRead.model_validate(row)
 
 
-def get_repository() -> TodoRepository:
-    return TodoRepository()
+def get_repository() -> Iterator[TodoRepository]:
+    with Session(engine) as session:
+        yield TodoRepository(session)

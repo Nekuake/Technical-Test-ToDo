@@ -23,11 +23,12 @@ services:
   backend:
     image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
     working_dir: /app
-    command: sh -c "uv sync --frozen && uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    command: sh -c "uv sync --frozen && uv run alembic upgrade head && uv run python -m scripts.seed_db && uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     environment:
       - APP_ENV=development
       - UV_LINK_MODE=copy
       - UV_PROJECT_ENVIRONMENT=/venv
+      - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-todolist}
     volumes:
       - ./backend:/app
     ports:
