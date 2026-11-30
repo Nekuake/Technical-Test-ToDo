@@ -1,5 +1,6 @@
 // src/components/TodoForm.tsx
 import React from "react";
+import { PlusIcon, ReturnIcon } from "./icons";
 
 interface TodoFormProps {
   title: string;
@@ -8,22 +9,40 @@ interface TodoFormProps {
 }
 
 const TodoForm: React.FC<TodoFormProps> = ({ title, setTitle, addTodo }) => {
+  const hasTitle = title.trim() !== "";
+
   return (
-    <div className="flex gap-2 mb-8">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        addTodo();
+      }}
+      onKeyDown={(e) => e.key === "Escape" && setTitle("")}
+      className="group flex items-center gap-3 px-3 py-2 rounded-lg border border-dashed border-gray-300 transition focus-within:border-solid focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100"
+    >
+      <span className="text-gray-400 transition-colors group-focus-within:text-blue-500">
+        <PlusIcon />
+      </span>
       <input
         type="text"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Add a new task..."
-        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        placeholder="New task"
+        aria-label="New task"
+        maxLength={200}
+        className="flex-1 bg-transparent py-1 focus:outline-none"
       />
       <button
-        onClick={addTodo}
-        className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition cursor-pointer"
+        type="submit"
+        disabled={!hasTitle}
+        aria-label="Add task"
+        className={`p-1.5 rounded-md bg-blue-500 text-white transition cursor-pointer hover:bg-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+          hasTitle ? "opacity-100 scale-100" : "opacity-0 scale-75 pointer-events-none"
+        }`}
       >
-        Add
+        <ReturnIcon />
       </button>
-    </div>
+    </form>
   );
 };
 

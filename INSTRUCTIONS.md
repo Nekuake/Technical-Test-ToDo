@@ -35,9 +35,9 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 
 6. **Refactor the frontend**
    Remove duplicated markup and hardcoded values.
-   - [ ] Use the existing `TodoForm`, `TodoList` and `TodoItem` components in `App.tsx` instead of duplicating their markup.
-   - [ ] Read the API base URL from `import.meta.env`.
-   - [ ] Handle errors in `createTodo` and clear the input after adding.
+   - [x] Use the existing `TodoForm`, `TodoList` and `TodoItem` components in `App.tsx` instead of duplicating their markup.
+   - [x] Read the API base URL from `import.meta.env`.
+   - [x] Handle errors in `createTodo` and clear the input after adding.
 
 7. **Auto-load Tasks**
    The application should automatically fetch the todo list when:

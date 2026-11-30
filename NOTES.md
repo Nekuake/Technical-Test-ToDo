@@ -23,3 +23,9 @@ El PATCH establece los valores que se envían en lugar de hacer un toggle. Un to
 # 6. Descripciones y favoritos
 
 Se añaden las columnas *description* y *favorite* con una migración nueva y valores por defecto, para que las tareas que ya existían sigan siendo válidas. Favorito es un booleano más que se actualiza con el mismo PATCH, no hacía falta un endpoint aparte. También he añadido un test que lanza 50 creaciones en paralelo y comprueba que acaban siendo exactamente 50 tareas, que era justo lo que el JSON no garantizaba.
+
+# 7. Frontend
+
+Primero, limpieza: el App.tsx duplicaba el markup de TodoForm, TodoList y TodoItem en lugar de usarlos, y la URL de la API estaba escrita a mano. Ahora se lee de *VITE_API_URL* en frontend/.env y los errores se muestran al usuario. Los iconos son SVG en línea, porque meter una librería entera para cuatro iconos no compensa.
+
+También le he dado varias vueltas a la experiencia de uso, porque la primera versión funcionaba pero se sentía de debug. La tarjeta principal tiene un tamaño fijo y solo hace scroll la lista, para que nada se mueva al añadir o completar tareas. Añadir una tarea es una fila más de la lista, sin menús ni botones extra.

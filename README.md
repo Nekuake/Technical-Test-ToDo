@@ -44,6 +44,8 @@ npm install
 npm run dev
 ```
 
+The frontend takes the API URL from `VITE_API_URL` in `frontend/.env`.
+
 ## Checks
 
 Backend tests need Postgres on localhost:5432 (the Compose one is fine). They create a `todolist_test` database and drop it when they finish.

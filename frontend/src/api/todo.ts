@@ -1,6 +1,6 @@
 import type { Todo } from "../types/todo";
 
-const BASE_URL = "http://localhost:8000/todos";
+const BASE_URL = `${import.meta.env.VITE_API_URL}/todos`;
 
 export const getTodos = async (): Promise<Todo[]> => {
   const res = await fetch(BASE_URL);
@@ -8,18 +8,20 @@ export const getTodos = async (): Promise<Todo[]> => {
   return res.json();
 };
 
-export const createTodo = async (title: string): Promise<void> => {
-  await fetch(BASE_URL, {
+export const createTodo = async (title: string): Promise<Todo> => {
+  const res = await fetch(BASE_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ title, completed: false }),
   });
+  if (!res.ok) throw new Error("Error creating todo");
+  return res.json();
 };
 
 export const updateTodoStatus = async (
-  id: number,
+  id: string,
   completed: boolean
 ): Promise<Todo> => {
   const res = await fetch(`${BASE_URL}/${id}`, {
