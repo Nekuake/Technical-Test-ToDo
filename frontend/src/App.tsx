@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Todo } from "./types/todo";
-import { getTodos, createTodo, updateTodoStatus, deleteTodo } from "./api/todo";
+import type { TodoChanges } from "./api/todo";
+import { getTodos, createTodo, updateTodo, deleteTodo } from "./api/todo";
 import TodoForm from "./components/TodoForm";
 import TodoList from "./components/TodoList";
 import Toasts from "./components/Toasts";
@@ -47,11 +48,25 @@ function App() {
       });
   };
 
+  const editTodo = (id: string, changes: TodoChanges) => {
+    animate(() =>
+      setTodos((all) => all.map((t) => (t.id === id ? { ...t, ...changes } : t)))
+    );
+    updateTodo(id, changes).catch((e) => {
+      refresh();
+      showError(e);
+    });
+  };
+
   const toggleTodo = (id: string) => {
     const todo = todos.find((t) => t.id === id);
     if (!todo) return;
+    editTodo(id, { completed: !todo.completed });
+  };
 
-    updateTodoStatus(id, !todo.completed).then(refresh).catch(showError);
+  const toggleFavorite = (id: string) => {
+    const todo = todos.find((t) => t.id === id);
+    if (todo) editTodo(id, { favorite: !todo.favorite });
   };
 
   const removeTodo = (id: string) => {
@@ -83,6 +98,9 @@ function App() {
   };
 
   const visible = todos.filter((todo) => !deleting.includes(todo.id));
+  const favorites = visible.filter((todo) => todo.favorite);
+  const others = visible.filter((todo) => !todo.favorite);
+  const listProps = { toggleTodo, toggleFavorite, removeTodo, editTodo };
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
@@ -92,9 +110,17 @@ function App() {
         <TodoForm title={title} setTitle={setTitle} addTodo={addTodo} />
 
         <div className="flex-1 min-h-0 -mr-6 pr-2 overflow-y-auto [scrollbar-gutter:stable]">
-          <div className="mt-6">
-            <TodoList todos={visible} toggleTodo={toggleTodo} removeTodo={removeTodo} />
-          </div>
+          {favorites.length > 0 && (
+            <section className="mt-6">
+              <h2 className="text-lg font-semibold mb-2 text-gray-700">Favorites</h2>
+              <TodoList todos={favorites} {...listProps} />
+            </section>
+          )}
+
+          <section className="mt-6">
+            <h2 className="text-lg font-semibold mb-2 text-gray-700">Tasks</h2>
+            <TodoList todos={others} {...listProps} />
+          </section>
         </div>
       </div>
 

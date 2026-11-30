@@ -8,30 +8,34 @@ export const getTodos = async (): Promise<Todo[]> => {
   return res.json();
 };
 
+export type TodoChanges = Partial<
+  Pick<Todo, "title" | "completed" | "description" | "favorite">
+>;
+
 export const createTodo = async (title: string): Promise<Todo> => {
   const res = await fetch(BASE_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ title, completed: false }),
+    body: JSON.stringify({ title }),
   });
   if (!res.ok) throw new Error("Error creating todo");
   return res.json();
 };
 
-export const updateTodoStatus = async (
+export const updateTodo = async (
   id: string,
-  completed: boolean
+  changes: TodoChanges
 ): Promise<Todo> => {
   const res = await fetch(`${BASE_URL}/${id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ completed }),
+    body: JSON.stringify(changes),
   });
-  if (!res.ok) throw new Error("Error updating todo status");
+  if (!res.ok) throw new Error("Error updating todo");
   return res.json();
 };
 

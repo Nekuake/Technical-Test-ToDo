@@ -47,10 +47,10 @@ The goal is to demonstrate your understanding of the codebase and your ability t
    - [x] The user marks a task as completed.
 
 8. **Add Descriptions and Favorite Tasks Section**
-   - [ ] Add a description field to each task.
-   - [ ] Introduce the concept of a `favorite` task as one boolean, updatable through `PATCH`.
-   - [ ] Add a way to mark/unmark tasks as favorite.
-   - [ ] Display favorite tasks in a separate section of the UI, as a filtered view of the same list.
+   - [x] Add a description field to each task.
+   - [x] Introduce the concept of a `favorite` task as one boolean, updatable through `PATCH`.
+   - [x] Add a way to mark/unmark tasks as favorite.
+   - [x] Display favorite tasks in a separate section of the UI, as a filtered view of the same list.
 
 9. **Verify**
    Confirm the app behaves correctly end to end.
