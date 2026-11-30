@@ -11,6 +11,7 @@ from app.models.base import Base
 Title = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
 ]
+Description = Annotated[str, StringConstraints(max_length=500)]
 
 
 class Todo(Base):
@@ -24,6 +25,8 @@ class Todo(Base):
     )
     title: Mapped[str] = mapped_column(String(200))
     completed: Mapped[bool] = mapped_column(default=False)
+    description: Mapped[str] = mapped_column(String(500), default="")
+    favorite: Mapped[bool] = mapped_column(default=False)
     deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), default=None
     )
@@ -34,6 +37,8 @@ class TodoCreate(BaseModel):
 
     title: Title
     completed: bool = False
+    description: Description = ""
+    favorite: bool = False
 
 
 class TodoUpdate(BaseModel):
@@ -41,6 +46,8 @@ class TodoUpdate(BaseModel):
 
     completed: bool | None = None
     title: Title | None = None
+    description: Description | None = None
+    favorite: bool | None = None
 
 
 class TodoRead(BaseModel):
@@ -49,3 +56,5 @@ class TodoRead(BaseModel):
     id: UUID
     title: str
     completed: bool
+    description: str
+    favorite: bool

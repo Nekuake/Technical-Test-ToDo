@@ -21,7 +21,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 3. **Move storage to Postgres**
    Replace the JSON file with the database already running in Docker Compose.
    - [x] Implement `TodoRepository` on the Postgres service, with server-assigned IDs.
-   - [ ] Seed the database from `todos.json`, filling missing `description: ""` and `favorite: false`.
+   - [x] Seed the database from `todos.json`, filling missing `description: ""` and `favorite: false`.
 
 4. **Implement task completion status functionality**
    You can select a task as completed, but the status is not saved in the backend.

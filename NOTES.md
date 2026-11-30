@@ -19,3 +19,7 @@ El JSON como almacenamiento no aguanta escrituras concurrentes, y el docker-comp
 # 5. Actualizar y borrar tareas
 
 El PATCH establece los valores que se envían en lugar de hacer un toggle. Un toggle parece cómodo, pero si llegan dos peticiones a la vez el resultado depende del orden, mientras que *{"completed": true}* siempre deja la tarea en el mismo estado. Para el borrado he optado por un soft delete con una columna *deleted_at*: la fila no se elimina, simplemente deja de aparecer en la API. Así no se pierde información por un click equivocado.
+
+# 6. Descripciones y favoritos
+
+Se añaden las columnas *description* y *favorite* con una migración nueva y valores por defecto, para que las tareas que ya existían sigan siendo válidas. Favorito es un booleano más que se actualiza con el mismo PATCH, no hacía falta un endpoint aparte.

@@ -26,7 +26,13 @@ def test_create_and_list(client: TestClient):
 
     assert res.status_code == 201
     created = res.json()
-    assert created == {"id": created["id"], "title": "Write tests", "completed": False}
+    assert created == {
+        "id": created["id"],
+        "title": "Write tests",
+        "completed": False,
+        "description": "",
+        "favorite": False,
+    }
     assert client.get("/todos").json() == [created]
 
 
@@ -43,6 +49,41 @@ def test_update_completed(client: TestClient):
     assert res.status_code == 200
     assert res.json() == {**todo, "completed": True}
     assert client.get("/todos").json() == [{**todo, "completed": True}]
+
+
+def test_create_with_description_and_favorite(client: TestClient):
+    res = client.post(
+        "/todos",
+        json={"title": "Plan trip", "description": "Book flights", "favorite": True},
+    )
+
+    assert res.status_code == 201
+    assert res.json()["description"] == "Book flights"
+    assert res.json()["favorite"] is True
+
+
+def test_update_description_and_favorite(client: TestClient):
+    todo = client.post("/todos", json={"title": "Read"}).json()
+
+    res = client.patch(
+        f"/todos/{todo['id']}", json={"description": "Two chapters", "favorite": True}
+    )
+
+    assert res.json() == {**todo, "description": "Two chapters", "favorite": True}
+    unmarked = client.patch(f"/todos/{todo['id']}", json={"favorite": False}).json()
+    assert unmarked["favorite"] is False
+    assert unmarked["description"] == "Two chapters"
+
+
+def test_description_limit_is_500_characters(client: TestClient):
+    long = {"title": "x", "description": "a" * 501}
+    assert (
+        client.post("/todos", json={**long, "description": "a" * 500}).status_code
+        == 201
+    )
+    assert client.post("/todos", json=long).status_code == 422
+    todo = client.post("/todos", json={"title": "y"}).json()
+    assert client.patch(f"/todos/{todo['id']}", json=long).status_code == 422
 
 
 def test_update_title(client: TestClient):
@@ -138,3 +179,4 @@ def test_seed_is_idempotent(client: TestClient):
     seed = json.loads(SEED_FILE.read_text(encoding="utf-8"))
     todos = client.get("/todos").json()
     assert [t["title"] for t in todos] == [t["title"] for t in seed]
+    assert all(t["description"] == "" and t["favorite"] is False for t in todos)
