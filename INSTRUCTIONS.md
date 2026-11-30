@@ -41,10 +41,10 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 
 7. **Auto-load Tasks**
    The application should automatically fetch the todo list when:
-   - [ ] The page loads.
-   - [ ] The user adds a new task.
-   - [ ] The user deletes a task.
-   - [ ] The user marks a task as completed.
+   - [x] The page loads.
+   - [x] The user adds a new task.
+   - [x] The user deletes a task.
+   - [x] The user marks a task as completed.
 
 8. **Add Descriptions and Favorite Tasks Section**
    - [ ] Add a description field to each task.
@@ -101,9 +101,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 
 ### Then
 
-1. Open your browser and navigate to `http://localhost:5173` to see the application.
-
-2. Click on the **Load Tasks** button to fetch the initial list of tasks from the backend.
+1. Open your browser and navigate to `http://localhost:5173` to see the application. The task list loads automatically.
 
 ## How to Send Your Solution
 

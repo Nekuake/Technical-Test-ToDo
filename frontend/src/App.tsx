@@ -1,5 +1,5 @@
 // src/App.tsx
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Todo } from "./types/todo";
 import { getTodos, createTodo, updateTodoStatus, deleteTodo } from "./api/todo";
@@ -21,28 +21,37 @@ function App() {
   const [deleting, setDeleting] = useState<string[]>([]);
   const { toasts, toast, dismiss } = useToasts();
 
-  const showError = (e: Error) => toast({ message: e.message });
+  const showError = useCallback((e: Error) => toast({ message: e.message }), [toast]);
 
-  const loadTodos = () => {
-    getTodos().then((data) => {
-      setTodos(data);
-    });
-  };
+  const refresh = useCallback(
+    () => getTodos().then(setTodos).catch(showError),
+    [showError]
+  );
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   const addTodo = () => {
-    if (!title.trim()) return;
-    createTodo(title)
-      .then(() => setTitle(""))
-      .catch(showError);
+    const value = title.trim();
+    if (!value) return;
+    setTitle("");
+    createTodo(value)
+      .then((todo) => {
+        animate(() => setTodos((all) => [...all, todo]));
+        toast({ message: "Added" });
+      })
+      .catch((e) => {
+        setTitle(value);
+        showError(e);
+      });
   };
 
   const toggleTodo = (id: string) => {
     const todo = todos.find((t) => t.id === id);
     if (!todo) return;
 
-    updateTodoStatus(id, !todo.completed).then((updated) => {
-      setTodos((prev) => prev.map((t) => (t.id === id ? updated : t)));
-    });
+    updateTodoStatus(id, !todo.completed).then(refresh).catch(showError);
   };
 
   const removeTodo = (id: string) => {
@@ -80,17 +89,7 @@ function App() {
       <div className="flex flex-col h-[min(44rem,calc(100dvh-2rem))] w-full max-w-2xl p-6 bg-white rounded-2xl shadow-xl">
         <h1 className="text-2xl font-bold mb-4 text-gray-800">ToDo List</h1>
 
-        <div className="flex gap-2">
-          <div className="flex-1">
-            <TodoForm title={title} setTitle={setTitle} addTodo={addTodo} />
-          </div>
-          <button
-            onClick={loadTodos}
-            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition cursor-pointer"
-          >
-            Load Tasks
-          </button>
-        </div>
+        <TodoForm title={title} setTitle={setTitle} addTodo={addTodo} />
 
         <div className="flex-1 min-h-0 -mr-6 pr-2 overflow-y-auto [scrollbar-gutter:stable]">
           <div className="mt-6">
