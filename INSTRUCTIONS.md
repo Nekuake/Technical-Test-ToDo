@@ -54,7 +54,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 
 9. **Verify**
    Confirm the app behaves correctly end to end.
-   - [ ] Test that 50 parallel creates result in exactly 50 todos.
+   - [x] Test that 50 parallel creates result in exactly 50 todos.
    - [ ] Make `npm run build` and `npm run lint` pass with zero errors.
    - [ ] Check that the OpenAPI schema at `/docs` matches `todo.d.ts` field for field.
 

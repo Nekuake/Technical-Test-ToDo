@@ -22,4 +22,4 @@ El PATCH establece los valores que se envían en lugar de hacer un toggle. Un to
 
 # 6. Descripciones y favoritos
 
-Se añaden las columnas *description* y *favorite* con una migración nueva y valores por defecto, para que las tareas que ya existían sigan siendo válidas. Favorito es un booleano más que se actualiza con el mismo PATCH, no hacía falta un endpoint aparte.
+Se añaden las columnas *description* y *favorite* con una migración nueva y valores por defecto, para que las tareas que ya existían sigan siendo válidas. Favorito es un booleano más que se actualiza con el mismo PATCH, no hacía falta un endpoint aparte. También he añadido un test que lanza 50 creaciones en paralelo y comprueba que acaban siendo exactamente 50 tareas, que era justo lo que el JSON no garantizaba.

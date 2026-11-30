@@ -1,4 +1,5 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
@@ -34,6 +35,19 @@ def test_create_and_list(client: TestClient):
         "favorite": False,
     }
     assert client.get("/todos").json() == [created]
+
+
+def test_parallel_creates_are_all_saved(client: TestClient):
+    def create(i: int) -> int:
+        return client.post("/todos", json={"title": f"Todo {i}"}).status_code
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        statuses = list(pool.map(create, range(50)))
+
+    todos = client.get("/todos").json()
+    assert statuses == [201] * 50
+    assert len(todos) == 50
+    assert len({todo["id"] for todo in todos}) == 50
 
 
 def test_blank_title_is_rejected(client: TestClient):
