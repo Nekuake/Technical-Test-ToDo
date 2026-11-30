@@ -6,7 +6,9 @@ import type { TodoChanges } from "./api/todo";
 import { getTodos, createTodo, updateTodo, deleteTodo } from "./api/todo";
 import TodoForm from "./components/TodoForm";
 import TodoList from "./components/TodoList";
+import Collapse from "./components/Collapse";
 import Toasts from "./components/Toasts";
+import { ChevronIcon } from "./components/icons";
 import { useToasts } from "./hooks/useToasts";
 
 const UNDO_MS = 5000;
@@ -19,6 +21,7 @@ const animate = (update: () => void) => {
 function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [title, setTitle] = useState("");
+  const [showCompleted, setShowCompleted] = useState(false);
   const [deleting, setDeleting] = useState<string[]>([]);
   const { toasts, toast, dismiss } = useToasts();
 
@@ -62,6 +65,9 @@ function App() {
     const todo = todos.find((t) => t.id === id);
     if (!todo) return;
     editTodo(id, { completed: !todo.completed });
+    if (!todo.completed) {
+      toast({ message: "Completed", undo: () => editTodo(id, { completed: false }) }, UNDO_MS);
+    }
   };
 
   const toggleFavorite = (id: string) => {
@@ -98,8 +104,10 @@ function App() {
   };
 
   const visible = todos.filter((todo) => !deleting.includes(todo.id));
-  const favorites = visible.filter((todo) => todo.favorite);
-  const others = visible.filter((todo) => !todo.favorite);
+  const active = visible.filter((todo) => !todo.completed);
+  const completed = visible.filter((todo) => todo.completed);
+  const favorites = active.filter((todo) => todo.favorite);
+  const others = active.filter((todo) => !todo.favorite);
   const listProps = { toggleTodo, toggleFavorite, removeTodo, editTodo };
 
   return (
@@ -121,6 +129,24 @@ function App() {
             <h2 className="text-lg font-semibold mb-2 text-gray-700">Tasks</h2>
             <TodoList todos={others} {...listProps} />
           </section>
+
+          {completed.length > 0 && (
+            <section className="mt-6">
+              <button
+                onClick={() => setShowCompleted((open) => !open)}
+                aria-expanded={showCompleted}
+                aria-controls="completed-todos"
+                className="flex items-center gap-1 mb-2 text-lg font-semibold text-gray-700 cursor-pointer hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-md"
+              >
+                <ChevronIcon open={showCompleted} />
+                Completed
+                <span className="ml-1 text-sm font-normal text-gray-400">{completed.length}</span>
+              </button>
+              <Collapse open={showCompleted} id="completed-todos">
+                <TodoList todos={completed} {...listProps} />
+              </Collapse>
+            </section>
+          )}
         </div>
       </div>
 
