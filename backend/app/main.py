@@ -22,9 +22,11 @@ class Todo(BaseModel):
     title: str
     completed: bool = False
 
+
 class HealthCheckResult(BaseModel):
     status: str
     detail: str | None = None
+
 
 def load_todos() -> list[Todo]:
     """Load todos from the JSON file."""
@@ -64,5 +66,5 @@ def add_todo(todo: Todo):
 
 
 @app.get("/health")
-def health()->HealthCheckResult:
+def health() -> HealthCheckResult:
     return HealthCheckResult(status="ok")

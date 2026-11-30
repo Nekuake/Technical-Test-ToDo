@@ -9,7 +9,7 @@ The goal is to demonstrate your understanding of the codebase and your ability t
 
 1. **Set up tooling**
    Catch style, type and regression errors before each commit.
-   - [ ] Add pre-commit hooks that run `ruff check`, `ruff format` and `pyright` on the backend.
+   - [x] Add pre-commit hooks that run `ruff check`, `ruff format` and `pyright` on the backend.
    - [ ] Set up `pytest` with FastAPI's `TestClient` against a test database.
 
 2. **Refactor the backend**
