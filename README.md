@@ -76,10 +76,4 @@ npm run build
 - `GET /todos`
 - `POST /todos` returns 201
 - `PATCH /todos/{id}` only changes the fields you send
-- `DELETE /todos/{id}` returns 204
-
-## Notes and quirks
-
-- Schema changes are Alembic migrations in `backend/alembic/versions`.
-- Delete is a soft delete: the row gets a `deleted_at` date and the API stops returning it.
-- In the UI, a delete waits 5 seconds before calling the API, so it can be undone from the toast.
+- `DELETE /todos/{id}` returns 204 (doesn't delete the entity, patches it to non-"active" so it's not retrieved.) (Stock front has a 5 cooldown for the delete process to kick in)
